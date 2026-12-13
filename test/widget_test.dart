@@ -200,6 +200,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the alphabet starts where it stopped last time', (tester) async {
+    addTearDown(() => settings.alphabetLevel = 0);
+    settings.alphabetLevel = 2;
+    await tester.pumpWidget(const MaterialApp(home: AlphabetGame()));
+    final st = tester.state(find.byType(AlphabetGame)) as dynamic;
+    expect(st.level, 2);
+    expect((st.letters as List<int>).first, 10); // К
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('goodnight stories can be read page by page', (tester) async {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;

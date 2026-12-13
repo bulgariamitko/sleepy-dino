@@ -7,6 +7,7 @@ class AppSettings extends ChangeNotifier {
   bool music = true;
   bool nightDim = true;
   int timerMinutes = 20; // 0 = off
+  int alphabetLevel = 0; // which group of five letters comes next
   String lang = PlatformDispatcher.instance.locale.languageCode == 'bg' ? 'bg' : 'en';
 
   SharedPreferences? _prefs;
@@ -23,6 +24,7 @@ class AppSettings extends ChangeNotifier {
       nightDim = p.getBool('nightDim') ?? nightDim;
       timerMinutes = p.getInt('timerMinutes') ?? timerMinutes;
       lang = p.getString('lang') ?? lang;
+      alphabetLevel = p.getInt('alphabetLevel') ?? alphabetLevel;
     } catch (_) {
       // Keep the defaults.
     }
@@ -39,6 +41,7 @@ class AppSettings extends ChangeNotifier {
     p.setBool('nightDim', nightDim);
     p.setInt('timerMinutes', timerMinutes);
     p.setString('lang', lang);
+    p.setInt('alphabetLevel', alphabetLevel);
   }
 }
 

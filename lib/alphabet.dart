@@ -168,6 +168,8 @@ class _AlphabetState extends _GameState<AlphabetGame> {
   @override
   void initState() {
     super.initState();
+    // Carry on where he stopped last time.
+    level = settings.alphabetLevel % 6;
     reset();
   }
 
@@ -219,6 +221,7 @@ class _AlphabetState extends _GameState<AlphabetGame> {
         startRound();
       } else {
         phase = 2;
+        settings.update(() => settings.alphabetLevel = (level + 1) % 6);
         sayLater('night', 0.2);
       }
     }
