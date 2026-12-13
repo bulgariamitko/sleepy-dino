@@ -4,7 +4,7 @@
 part of 'games.dart';
 
 /// Keep in step with `version:` in pubspec.yaml.
-const kAppVersion = '1.1.0';
+const kAppVersion = '1.1.1';
 const kUpdateRepo = 'bulgariamitko/sleepy-dino';
 
 /// "1.10.2" > "1.9.0".
@@ -19,6 +19,52 @@ bool isNewerVersion(String latest, String current) {
   return false;
 }
 
+class UpdateInfo {
+  const UpdateInfo(this.tag, this.apkUrl);
+  final String tag, apkUrl;
+}
+
+/// Set when a newer version is on GitHub; the start page shows a dot on
+/// the parents' gear and the parents' page offers "Install".
+final updateAvailable = ValueNotifier<UpdateInfo?>(null);
+
+/// Asks GitHub for the newest release. Returns null if this is the newest.
+Future<UpdateInfo?> fetchUpdate() async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  try {
+    final req = await client.getUrl(Uri.parse('https://api.github.com/repos/$kUpdateRepo/releases/latest'));
+    req.headers.set('Accept', 'application/vnd.github+json');
+    final res = await req.close();
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
+    final json = jsonDecode(body) as Map<String, dynamic>;
+    final tag = json['tag_name'] as String;
+    final apk = (json['assets'] as List)
+        .cast<Map<String, dynamic>>()
+        .where((a) => (a['name'] as String).endsWith('.apk'))
+        .firstOrNull;
+    final info = isNewerVersion(tag, kAppVersion) && apk != null
+        ? UpdateInfo(tag, apk['browser_download_url'] as String)
+        : null;
+    updateAvailable.value = info;
+    return info;
+  } finally {
+    client.close();
+  }
+}
+
+DateTime? _lastQuietCheck;
+
+/// Checks in the background (Android only) at start-up and when the app comes
+/// back, at most every 6 hours. Never shows anything to the child.
+void checkForUpdatesQuietly() {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  final now = DateTime.now();
+  if (_lastQuietCheck != null && now.difference(_lastQuietCheck!).inHours < 6) return;
+  _lastQuietCheck = now;
+  fetchUpdate().catchError((_) => null);
+}
+
 class _UpdateSection extends StatefulWidget {
   const _UpdateSection();
   @override
@@ -27,8 +73,18 @@ class _UpdateSection extends StatefulWidget {
 
 class _UpdateSectionState extends State<_UpdateSection> {
   String? status;
-  String? apkUrl, latest;
   bool busy = false;
+
+  String? get apkUrl => updateAvailable.value?.apkUrl;
+  String? get latest => updateAvailable.value?.tag;
+
+  @override
+  void initState() {
+    super.initState();
+    if (updateAvailable.value != null) {
+      status = tr('New version $latest is ready.', 'Има нова версия $latest.');
+    }
+  }
 
   String tr(String en, String bg) => settings.tr(en, bg);
 
@@ -36,28 +92,12 @@ class _UpdateSectionState extends State<_UpdateSection> {
     setState(() {
       busy = true;
       status = tr('Checking…', 'Проверка…');
-      apkUrl = null;
     });
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-      final req = await client.getUrl(Uri.parse('https://api.github.com/repos/$kUpdateRepo/releases/latest'));
-      req.headers.set('Accept', 'application/vnd.github+json');
-      final res = await req.close();
-      final body = await res.transform(utf8.decoder).join();
-      client.close();
-      if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
-      final json = jsonDecode(body) as Map<String, dynamic>;
-      final tag = json['tag_name'] as String;
-      final asset = (json['assets'] as List).cast<Map<String, dynamic>>().firstWhere(
-          (a) => (a['name'] as String).endsWith('.apk'),
-          orElse: () => {});
-      latest = tag;
-      if (isNewerVersion(tag, kAppVersion) && asset.isNotEmpty) {
-        apkUrl = asset['browser_download_url'] as String;
-        status = tr('New version $tag is ready.', 'Има нова версия $tag.');
-      } else {
-        status = tr('You have the newest version.', 'Имате най-новата версия.');
-      }
+      final info = await fetchUpdate();
+      status = info != null
+          ? tr('New version ${info.tag} is ready.', 'Има нова версия ${info.tag}.')
+          : tr('You have the newest version.', 'Имате най-новата версия.');
     } catch (_) {
       status = tr('Could not check. Is the internet on?', 'Неуспешна проверка. Има ли интернет?');
     }

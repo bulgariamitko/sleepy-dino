@@ -146,6 +146,28 @@ void main() {
     }
   });
 
+  testWidgets('a new version shows a dot on the gear and an install button', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(() => updateAvailable.value = null);
+    expect(isNewerVersion('v1.2.0', '1.1.0'), isTrue);
+    expect(isNewerVersion('v1.1.0', '1.1.0'), isFalse);
+    expect(isNewerVersion('v1.10.0', '1.9.3'), isTrue);
+    await tester.pumpWidget(const SleepyDinoApp());
+    expect(find.byKey(const Key('update-dot')), findsNothing);
+    updateAvailable.value = const UpdateInfo('v9.0.0', 'https://example.com/a.apk');
+    await tester.pump();
+    expect(find.byKey(const Key('update-dot')), findsOneWidget);
+    final g = await tester.startGesture(tester.getCenter(find.byKey(const Key('parent-gear'))));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 3));
+    await g.up();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Install v9.0.0'), 200);
+    expect(find.text('Install v9.0.0'), findsOneWidget);
+  });
+
   testWidgets('goodnight stories can be read page by page', (tester) async {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;

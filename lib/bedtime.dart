@@ -92,6 +92,7 @@ class _BedtimeShellState extends State<BedtimeShell> with WidgetsBindingObserver
       }
     }
     _active = active;
+    if (active) checkForUpdatesQuietly();
     Audio.paused = !active;
     Audio.syncMusic();
   }

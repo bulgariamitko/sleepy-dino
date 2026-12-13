@@ -36,6 +36,7 @@ Future<void> main() async {
   await settings.load();
   runApp(const SleepyDinoApp());
   Audio.init();
+  checkForUpdatesQuietly();
 }
 
 class SleepyDinoApp extends StatelessWidget {
@@ -398,13 +399,36 @@ class StartPage extends StatelessWidget {
             Positioned(
               right: 0,
               top: 0,
-              child: HoldButton(
-                key: const Key('parent-gear'),
-                icon: Icons.settings_rounded,
-                size: 44,
-                onDone: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (_) => const ParentPage())),
-              ),
+              child: Stack(clipBehavior: Clip.none, children: [
+                HoldButton(
+                  key: const Key('parent-gear'),
+                  icon: Icons.settings_rounded,
+                  size: 44,
+                  onDone: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => const ParentPage())),
+                ),
+                // A soft glowing dot when a new version can be installed.
+                ValueListenableBuilder(
+                  valueListenable: updateAvailable,
+                  builder: (context, info, _) => info == null
+                      ? const SizedBox.shrink()
+                      : const Positioned(
+                          right: 6,
+                          top: 6,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              key: Key('update-dot'),
+                              decoration: BoxDecoration(
+                                color: Color(0xFFF2D58A),
+                                shape: BoxShape.circle,
+                                boxShadow: [BoxShadow(color: Color(0x88F2D58A), blurRadius: 10)],
+                              ),
+                              child: SizedBox(width: 14, height: 14),
+                            ),
+                          ),
+                        ),
+                ),
+              ]),
             ),
           ]),
         ),
