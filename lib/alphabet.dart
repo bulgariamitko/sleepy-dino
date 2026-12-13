@@ -4,42 +4,42 @@
 part of 'games.dart';
 
 class BgLetter {
-  const BgLetter(this.upper, this.word, this.emoji);
-  final String upper, word, emoji;
+  const BgLetter(this.upper, this.sound, this.word, this.emoji);
+  final String upper, sound, word, emoji;
   String get lower => upper.toLowerCase();
 }
 
 const bgLetters = [
-  BgLetter('А', 'ананас', '🍍'),
-  BgLetter('Б', 'банан', '🍌'),
-  BgLetter('В', 'влак', '🚂'),
-  BgLetter('Г', 'гъба', '🍄'),
-  BgLetter('Д', 'динозавър', '🦕'),
-  BgLetter('Е', 'еднорог', '🦄'),
-  BgLetter('Ж', 'жаба', '🐸'),
-  BgLetter('З', 'заек', '🐰'),
-  BgLetter('И', 'играчка', '🧸'),
-  BgLetter('Й', 'йо-йо', '🪀'),
-  BgLetter('К', 'котка', '🐱'),
-  BgLetter('Л', 'луна', '🌙'),
-  BgLetter('М', 'мечка', '🐻'),
-  BgLetter('Н', 'носорог', '🦏'),
-  BgLetter('О', 'овца', '🐑'),
-  BgLetter('П', 'пиле', '🐥'),
-  BgLetter('Р', 'риба', '🐟'),
-  BgLetter('С', 'слон', '🐘'),
-  BgLetter('Т', 'торта', '🎂'),
-  BgLetter('У', 'ухо', '👂'),
-  BgLetter('Ф', 'фенер', '🏮'),
-  BgLetter('Х', 'хляб', '🍞'),
-  BgLetter('Ц', 'цвете', '🌸'),
-  BgLetter('Ч', 'чадър', '☂️'),
-  BgLetter('Ш', 'шоколад', '🍫'),
-  BgLetter('Щ', 'щурче', '🦗'),
-  BgLetter('Ъ', 'ъгъл', '📐'),
-  BgLetter('Ь', 'шофьор', '🚕'),
-  BgLetter('Ю', 'Юпитер', '🪐'),
-  BgLetter('Я', 'ябълка', '🍎'),
+  BgLetter('А', 'а', 'ананас', '🍍'),
+  BgLetter('Б', 'бъ', 'банан', '🍌'),
+  BgLetter('В', 'въ', 'влак', '🚂'),
+  BgLetter('Г', 'гъ', 'гъба', '🍄'),
+  BgLetter('Д', 'дъ', 'динозавър', '🦕'),
+  BgLetter('Е', 'е', 'еднорог', '🦄'),
+  BgLetter('Ж', 'жъ', 'жаба', '🐸'),
+  BgLetter('З', 'зъ', 'заек', '🐰'),
+  BgLetter('И', 'и', 'играчка', '🧸'),
+  BgLetter('Й', 'и кратко', 'йо-йо', '🪀'),
+  BgLetter('К', 'къ', 'котка', '🐱'),
+  BgLetter('Л', 'лъ', 'луна', '🌙'),
+  BgLetter('М', 'мъ', 'мечка', '🐻'),
+  BgLetter('Н', 'нъ', 'носорог', '🦏'),
+  BgLetter('О', 'о', 'овца', '🐑'),
+  BgLetter('П', 'пъ', 'пиле', '🐥'),
+  BgLetter('Р', 'ръ', 'риба', '🐟'),
+  BgLetter('С', 'съ', 'слон', '🐘'),
+  BgLetter('Т', 'тъ', 'торта', '🎂'),
+  BgLetter('У', 'у', 'ухо', '👂'),
+  BgLetter('Ф', 'фъ', 'фенер', '🏮'),
+  BgLetter('Х', 'хъ', 'хляб', '🍞'),
+  BgLetter('Ц', 'цъ', 'цвете', '🌸'),
+  BgLetter('Ч', 'чъ', 'чадър', '☂️'),
+  BgLetter('Ш', 'шъ', 'шоколад', '🍫'),
+  BgLetter('Щ', 'щъ', 'щурче', '🦗'),
+  BgLetter('Ъ', 'ъ', 'ъгъл', '📐'),
+  BgLetter('Ь', 'ер малък', 'шофьор', '🚕'),
+  BgLetter('Ю', 'ю', 'Юпитер', '🪐'),
+  BgLetter('Я', 'я', 'ябълка', '🍎'),
 ];
 
 /// Emoji pictures, warmed up so nothing is blue and nothing is too bright.
@@ -59,10 +59,23 @@ void _emoji(Canvas c, String e, Offset center, double size) {
   c.restore();
 }
 
-/// The word with its first letter highlighted (for Ь: the ь in the word).
-void _word(Canvas c, BgLetter l, Offset center, double size) {
-  final w = l.word;
-  final i = l.upper == 'Ь' ? w.indexOf('ь') : 0;
+/// Photos are warmed up a little too.
+final _warmPhoto = Paint()
+  ..colorFilter = const ColorFilter.matrix([
+    0.95, 0.05, 0.05, 0, 0, //
+    0.03, 0.85, 0.05, 0, 0, //
+    0, 0.05, 0.5, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+
+/// The word with the letter highlighted: the first word that starts with it
+/// ("дядо Борис"), otherwise the first time it appears ("магьосник").
+void _word(Canvas c, BgLetter l, String w, Offset center, double size, double maxWidth) {
+  final low = w.toLowerCase();
+  var i = RegExp('(^|\\s)${RegExp.escape(l.lower)}').firstMatch(low)?.end;
+  i = i == null ? low.indexOf(l.lower) : i - 1;
+  if (i < 0) i = 0;
+  if (w.isEmpty) return;
   final base = TextStyle(fontSize: size, color: _cream.withValues(alpha: 0.85), fontWeight: FontWeight.w700);
   final tp = TextPainter(
     text: TextSpan(style: base, children: [
@@ -72,6 +85,12 @@ void _word(Canvas c, BgLetter l, Offset center, double size) {
     ]),
     textDirection: TextDirection.ltr,
   )..layout();
+  if (tp.width > maxWidth && size > 8) {
+    final smaller = size * maxWidth / tp.width * 0.97;
+    tp.dispose();
+    _word(c, l, w, center, smaller, maxWidth);
+    return;
+  }
   tp.paint(c, center - Offset(tp.width / 2, tp.height / 2));
 }
 
@@ -93,17 +112,55 @@ class _AlphabetState extends _GameState<AlphabetGame> {
   final wiggle = [0.0, 0.0, 0.0];
   double rightAt = -1;
   final found = <int>{};
-  String? pending;
+  VoidCallback? pending;
   double sayAt = 0;
+  final photos = <int, ui.Image>{};
 
   List<int> get letters => [for (var k = 0; k < perRound; k++) (level % 6) * perRound + k];
 
   @override
   bool get finished => phase == 2;
 
-  void sayLater(String name, double delay) {
-    pending = name;
+  void later(VoidCallback f, double delay) {
+    pending = f;
     sayAt = t + delay;
+  }
+
+  void sayLater(String name, double delay) => later(() => Audio.say(name), delay);
+
+  /// The letter and its word: the family's recording, the phone's voice for a
+  /// family word, or the built-in recording.
+  void speakLetter(int i) {
+    final f = family.active(i);
+    final v = f?.voice;
+    if (f == null || (v == null && f.word.trim().isEmpty)) {
+      Audio.say('say${two(i)}');
+    } else if (v != null && File(v).existsSync()) {
+      Audio.sayFile(v);
+    } else {
+      Audio.speakBg('${bgLetters[i].sound}... ${f.word}').then((ok) {
+        if (!ok) Audio.say('snd${two(i)}');
+      });
+    }
+  }
+
+  Future<void> loadPhotos() async {
+    for (final i in letters) {
+      final path = family.active(i)?.photo;
+      if (path == null || photos.containsKey(i)) continue;
+      try {
+        final img = await decodeImageFromList(await File(path).readAsBytes());
+        if (mounted) photos[i] = img;
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final p in photos.values) {
+      p.dispose();
+    }
+    super.dispose();
   }
 
   String two(int i) => i.toString().padLeft(2, '0');
@@ -121,7 +178,8 @@ class _AlphabetState extends _GameState<AlphabetGame> {
     flyStart = -1;
     found.clear();
     rightAt = -1;
-    sayLater('say${two(letters[0])}', 0.7);
+    later(() => speakLetter(letters[0]), 0.7);
+    loadPhotos();
   }
 
   void startRound() {
@@ -137,7 +195,7 @@ class _AlphabetState extends _GameState<AlphabetGame> {
     final p = pending;
     if (p != null && t >= sayAt) {
       pending = null;
-      Audio.say(p);
+      p();
     }
     for (var k = 0; k < 3; k++) {
       wiggle[k] = math.max(0, wiggle[k] - dt * 2);
@@ -146,7 +204,7 @@ class _AlphabetState extends _GameState<AlphabetGame> {
       flyStart = -1;
       learnI++;
       if (learnI < perRound) {
-        sayLater('say${two(letters[learnI])}', 0.3);
+        later(() => speakLetter(letters[learnI]), 0.3);
       } else {
         phase = 1;
         order = [...letters]..shuffle(_rnd);
@@ -191,7 +249,7 @@ class _AlphabetState extends _GameState<AlphabetGame> {
     final inBed = phase == 0 ? learnI : perRound;
     for (var k = 0; k < inBed; k++) {
       if ((p - bed(k)).distance < bedW * 0.5) {
-        Audio.say('say${two(letters[k])}');
+        speakLetter(letters[k]);
         return;
       }
     }
@@ -226,7 +284,33 @@ class _AlphabetState extends _GameState<AlphabetGame> {
 
   // Painting -----------------------------------------------------------------
 
-  void paintCard(Canvas c, BgLetter l, Rect r) {
+  /// The family photo in a round frame, or the emoji.
+  void paintPicture(Canvas c, int i, Offset o, double size) {
+    final img = photos[i];
+    if (img != null) {
+      final rad = size * 0.62;
+      final circle = Rect.fromCircle(center: o, radius: rad);
+      _glowAt(c, o, rad * 1.5, _butter, 0.2);
+      c.save();
+      c.clipPath(Path()..addOval(circle));
+      final side = math.min(img.width, img.height).toDouble();
+      final src = Rect.fromCenter(center: Offset(img.width / 2, img.height / 2), width: side, height: side);
+      c.saveLayer(circle, _warmPhoto);
+      c.drawImageRect(img, src, circle, Paint()..filterQuality = FilterQuality.medium);
+      c.restore();
+      c.restore();
+      c.drawCircle(o, rad, _stroke(_butter.withValues(alpha: 0.8), math.max(3, rad * 0.05)));
+      return;
+    }
+    final f = family.active(i);
+    final e = f == null || f.word.trim().isEmpty ? bgLetters[i].emoji : (f.emoji.isNotEmpty ? f.emoji : '⭐');
+    _emoji(c, e, o, size);
+  }
+
+  void paintCard(Canvas c, int index, Rect r) {
+    final l = bgLetters[index];
+    final f = family.active(index);
+    final word = f != null && f.word.trim().isNotEmpty ? f.word.trim() : l.word;
     final rr = RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide * 0.1));
     _glowAt(c, r.center, r.longestSide * 0.7, _butter, 0.12);
     c.drawRRect(rr, _fill(const Color(0xFF2A2016)));
@@ -234,12 +318,12 @@ class _AlphabetState extends _GameState<AlphabetGame> {
     final m = r.shortestSide;
     if (r.width > r.height * 1.2) {
       _text(c, '${l.upper}${l.lower}', r.centerLeft + Offset(r.width * 0.27, 0), m * 0.42, _cream);
-      _emoji(c, l.emoji, r.center + Offset(r.width * 0.2, -r.height * 0.1), m * 0.38);
-      _word(c, l, r.center + Offset(r.width * 0.2, r.height * 0.3), m * 0.11);
+      paintPicture(c, index, r.center + Offset(r.width * 0.2, -r.height * 0.1), m * 0.38);
+      _word(c, l, word, r.center + Offset(r.width * 0.2, r.height * 0.3), m * 0.11, r.width * 0.55);
     } else {
       _text(c, '${l.upper}${l.lower}', r.topCenter + Offset(0, r.height * 0.24), m * 0.36, _cream);
-      _emoji(c, l.emoji, r.center + Offset(0, r.height * 0.13), m * 0.3);
-      _word(c, l, r.bottomCenter - Offset(0, r.height * 0.12), m * 0.1);
+      paintPicture(c, index, r.center + Offset(0, r.height * 0.13), m * 0.3);
+      _word(c, l, word, r.bottomCenter - Offset(0, r.height * 0.12), m * 0.1, r.width * 0.9);
     }
   }
 
@@ -269,7 +353,6 @@ class _AlphabetState extends _GameState<AlphabetGame> {
       paintBed(c, k, filled: k < inBed, glow: found.contains(letters[k]) || phase == 2);
     }
     if (phase == 0 && learnI < perRound) {
-      final l = bgLetters[letters[learnI]];
       var r = card;
       if (flyStart >= 0) {
         final q = math.min(1.0, (t - flyStart) / 0.9);
@@ -278,7 +361,7 @@ class _AlphabetState extends _GameState<AlphabetGame> {
       } else {
         r = Rect.fromCenter(center: r.center + Offset(0, math.sin(t * 1.5) * 4), width: r.width, height: r.height);
       }
-      paintCard(c, l, r);
+      paintCard(c, letters[learnI], r);
     } else if (phase == 1) {
       for (var k = 0; k < 3; k++) {
         final right = rightAt >= 0 && choices[k] == order[findI];

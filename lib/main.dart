@@ -34,6 +34,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await settings.load();
+  await family.load();
   runApp(const SleepyDinoApp());
   Audio.init();
   checkForUpdatesQuietly();

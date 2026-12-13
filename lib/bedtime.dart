@@ -331,6 +331,14 @@ class ParentPage extends StatelessWidget {
                     goodnightNow.value = true;
                   }),
                 ),
+                _Section(
+                  tr('My alphabet', 'Моята азбука'),
+                  note: tr('Your own words, photos and voice for the Bulgarian alphabet game.',
+                      'Ваши думи, снимки и глас за играта с българската азбука.'),
+                  child: _Pill(tr('Edit', 'Промени'), false, () {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AlphabetEditorPage()));
+                  }),
+                ),
                 const _UpdateSection(),
               ],
             ),

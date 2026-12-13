@@ -4,7 +4,7 @@
 part of 'games.dart';
 
 /// Keep in step with `version:` in pubspec.yaml.
-const kAppVersion = '1.1.1';
+const kAppVersion = '1.2.0';
 const kUpdateRepo = 'bulgariamitko/sleepy-dino';
 
 /// "1.10.2" > "1.9.0".

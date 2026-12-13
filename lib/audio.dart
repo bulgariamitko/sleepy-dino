@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import 'settings.dart';
 
@@ -60,13 +61,51 @@ class Audio {
 
   /// A spoken clip from assets/voice (the alphabet). The lullaby gets
   /// quieter while the voice speaks.
-  static void say(String name) {
+  static void say(String name) => _speak(AssetSource('voice/$name.m4a'));
+
+  /// A recording made by a parent (the family alphabet).
+  static void sayFile(String path, {bool force = false}) => _speak(DeviceFileSource(path), force: force);
+
+  static void _speak(Source source, {bool force = false}) {
     final v = _voice;
-    if (!_ready || v == null || !settings.sounds || sleeping) return;
+    if (!_ready || v == null || (!force && (!settings.sounds || sleeping))) return;
     _safe(() async {
+      await _tts?.stop();
       await v.stop();
-      await v.play(AssetSource('voice/$name.m4a'), volume: 1.0);
+      await v.play(source, volume: 1.0);
     });
+    _duck();
+  }
+
+  static FlutterTts? _tts;
+  static bool? _ttsBg;
+
+  /// Speaks Bulgarian text with the phone's own voice. Returns false when the
+  /// phone has no Bulgarian voice (the caller then plays a recorded clip).
+  static Future<bool> speakBg(String text, {bool force = false}) async {
+    if (!_ready || (!force && (!settings.sounds || sleeping))) return true;
+    try {
+      final tts = _tts ??= FlutterTts();
+      if (_ttsBg == null) {
+        _ttsBg = (await tts.isLanguageAvailable('bg-BG')) == true;
+        if (_ttsBg!) {
+          await tts.setLanguage('bg-BG');
+          await tts.setSpeechRate(0.38);
+          await tts.setPitch(1.05);
+        }
+      }
+      if (!_ttsBg!) return false;
+      await _voice?.stop();
+      await tts.stop();
+      _duck();
+      await tts.speak(text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static void _duck() {
     final m = _music;
     if (m != null) {
       _safe(() => m.setVolume(0.1));

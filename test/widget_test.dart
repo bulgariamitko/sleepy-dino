@@ -168,6 +168,38 @@ void main() {
     expect(find.text('Install v9.0.0'), findsOneWidget);
   });
 
+  testWidgets('family alphabet: paste a list, edit a letter, play the game', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(family.letters.clear);
+    final n = family.importText('А - баба Ана 👵\nб като дядо Борис\nЬ – магьосник 🧙\nбла\n\nЯ: Ясен');
+    expect(n, 3 + 1);
+    expect(family.letters[0]!.word, 'баба Ана');
+    expect(family.letters[0]!.emoji, '👵');
+    expect(family.letters[1]!.word, 'дядо Борис');
+    expect(family.letters[27]!.word, 'магьосник');
+    expect(family.letters[29]!.word, 'Ясен');
+    expect(family.active(2), isNull);
+    // The editor shows the words and lets you change one.
+    await tester.pumpWidget(const MaterialApp(home: AlphabetEditorPage()));
+    await tester.scrollUntilVisible(find.text('баба Ана'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.byKey(const Key('family-word-1')), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.enterText(find.byKey(const Key('family-word-1')), 'дядо Борис 2');
+    expect(family.letters[1]!.word, 'дядо Борис 2');
+    // The game uses the family words.
+    await tester.pumpWidget(const MaterialApp(home: AlphabetGame()));
+    for (var k = 0; k < 10; k++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.tapAt(const Offset(195, 380));
+    for (var k = 0; k < 30; k++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('goodnight stories can be read page by page', (tester) async {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;

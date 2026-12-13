@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo for your own alphabet letters.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos for your own alphabet letters.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record your voice saying the alphabet letters.</string>
 </dict>
 </plist>
